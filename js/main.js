@@ -70,7 +70,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     try {
-      const response = await fetch("api/create_intent.php", {
+      const response = await fetch("api/create_intent", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -126,7 +126,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // 6. Fetch Intentions from MySQL
   async function loadIntentions() {
     try {
-      const response = await fetch("api/get_intentions.php");
+      const response = await fetch("api/get_intentions");
       const result = await response.json();
 
       if (result.status === "success" && Array.isArray(result.data)) {
@@ -140,7 +140,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // 7. Health Check API (Run once only)
   async function checkBackendConnection() {
     try {
-      const response = await fetch("api/test.php");
+      const response = await fetch("api/test");
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json();
 
@@ -159,7 +159,7 @@ document.addEventListener("DOMContentLoaded", () => {
             color: var(--chakra-heart, #00e676);
             margin-left: 8px;
           `;
-          badge.textContent = `API Online (PHP ${data.environment.phpVersion})`;
+          badge.textContent = `API Online (${data.environment?.nodeVersion || 'Node.js'})`;
           brandContainer.appendChild(badge);
         }
       }

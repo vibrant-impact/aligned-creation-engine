@@ -49,7 +49,7 @@ export class IntentService {
   constructor(private readonly httpClient: HttpClient) {}
 
   public fetchIntentions(): void {
-    this.httpClient.get<ApiResponse<IntentionItem[]>>('/api/get_intentions.php').subscribe({
+    this.httpClient.get<ApiResponse<IntentionItem[]>>('/api/get_intentions').subscribe({
       next: (response) => {
         if (response.status === 'success' && Array.isArray(response.data) && response.data.length > 0) {
           this.intentionsSubject.next(response.data);
@@ -62,7 +62,7 @@ export class IntentService {
   }
 
   public createIntent(payload: { title: string; category: string }): Observable<ApiResponse<IntentionItem>> {
-    return this.httpClient.post<ApiResponse<IntentionItem>>('/api/create_intent.php', payload).pipe(
+    return this.httpClient.post<ApiResponse<IntentionItem>>('/api/create_intent', payload).pipe(
       tap((response) => {
         if (response.status === 'success') {
           this.fetchIntentions();
@@ -73,12 +73,12 @@ export class IntentService {
 
   public getActionSteps(intentionId: number | string, chakraStage: string = 'solar_plexus'): Observable<ApiResponse<ActionStep[]>> {
     return this.httpClient.get<ApiResponse<ActionStep[]>>(
-      `/api/get_actions.php?intention_id=${intentionId}&chakra_stage=${chakraStage}`
+      `/api/get_actions?intention_id=${intentionId}&chakra_stage=${chakraStage}`
     );
   }
 
   public createActionStep(intentionId: number | string, title: string, chakraStage: string = 'solar_plexus'): Observable<ApiResponse<ActionStep>> {
-    return this.httpClient.post<ApiResponse<ActionStep>>('/api/manage_action.php', {
+    return this.httpClient.post<ApiResponse<ActionStep>>('/api/manage_action', {
       actionType: 'create',
       intentionId: Number(intentionId),
       chakraStage,
@@ -87,7 +87,7 @@ export class IntentService {
   }
 
   public toggleActionStep(actionId: number, isCompleted: boolean): Observable<ApiResponse<void>> {
-    return this.httpClient.post<ApiResponse<void>>('/api/manage_action.php', {
+    return this.httpClient.post<ApiResponse<void>>('/api/manage_action', {
       actionType: 'toggle',
       actionId,
       isCompleted
@@ -96,7 +96,7 @@ export class IntentService {
 
   public getBeliefTransformations(intentionId: number | string): Observable<ApiResponse<BeliefTransformation[]>> {
     return this.httpClient.get<ApiResponse<BeliefTransformation[]>>(
-      `/api/ai_reframe.php?intention_id=${intentionId}`
+      `/api/ai_reframe?intention_id=${intentionId}`
     );
   }
 
@@ -105,12 +105,12 @@ export class IntentService {
     intentionTitle: string;
     limitingBelief: string;
   }): Observable<ApiResponse<BeliefTransformation>> {
-    return this.httpClient.post<ApiResponse<BeliefTransformation>>('/api/ai_reframe.php', payload);
+    return this.httpClient.post<ApiResponse<BeliefTransformation>>('/api/ai_reframe', payload);
   }
 
   public deleteIntention(intentionId: string | number): Observable<{ status: string; message: string }> {
     return this.httpClient.post<{ status: string; message: string }>(
-      '/api/delete_intent.php',
+      '/api/delete_intent',
       { id: Number(intentionId) }
     ).pipe(
       tap(() => {
