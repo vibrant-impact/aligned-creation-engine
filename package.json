@@ -17,6 +17,8 @@
   },
   "homepage": "https://github.com/vibrant-impact/aligned-creation-engine#readme",
   "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "jsonwebtoken": "^9.0.3",
     "mysql2": "^3.26.1"
   }
 }
