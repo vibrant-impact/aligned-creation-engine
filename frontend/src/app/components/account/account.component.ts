@@ -24,6 +24,31 @@ export class AccountComponent {
     private readonly router: Router
   ) {}
 
+  get hasMinimumLength(): boolean {
+    return this.password.length >= 8;
+  }
+
+  get hasUppercaseLetter(): boolean {
+    return /[A-Z]/.test(this.password);
+  }
+
+  get hasNumber(): boolean {
+    return /[0-9]/.test(this.password);
+  }
+
+  get hasSymbol(): boolean {
+    return /[^A-Za-z0-9]/.test(this.password);
+  }
+
+  get isPasswordStrong(): boolean {
+    return (
+      this.hasMinimumLength &&
+      this.hasUppercaseLetter &&
+      this.hasNumber &&
+      this.hasSymbol
+    );
+  }
+
   toggleMode(): void {
     this.isRegisterMode = !this.isRegisterMode;
     this.errorMessage = '';
@@ -31,6 +56,13 @@ export class AccountComponent {
 
   submitForm(): void {
     this.errorMessage = '';
+
+    if (this.isRegisterMode && !this.isPasswordStrong) {
+      this.errorMessage =
+        'Password must be at least 8 characters and include an uppercase letter, a number, and a symbol.';
+      return;
+    }
+
     this.isSubmitting = true;
 
     if (this.isRegisterMode) {

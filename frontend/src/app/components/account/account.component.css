@@ -148,3 +148,35 @@
   cursor: pointer;
   padding: 0;
 }
+
+.password-requirements {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 8px;
+  background-color: #0e0c1a;
+  border: 1px solid #282344;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+}
+
+.password-requirements li {
+  color: #9e99be;
+  transition: color 0.2s ease;
+}
+
+.password-requirements li::before {
+  content: '○ ';
+  color: #6b6491;
+}
+
+.password-requirements li.requirement-met {
+  color: #00f5d4;
+}
+
+.password-requirements li.requirement-met::before {
+  content: '✓ ';
+  color: #00f5d4;
+}

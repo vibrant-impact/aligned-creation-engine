@@ -1,29 +1,60 @@
-import pool, { enableCors } from './_db.js';
+import databasePool, { enableCors } from './_db.js';
+import { verifyAuthenticationToken } from './_authenticationHelper.js';
 
-export default async function handler(req, res) {
-  if (enableCors(req, res)) return;
+export default async function handler(request, response) {
+  if (enableCors(request, response)) return;
+
+  if (request.method !== 'GET') {
+    return response.status(405).json({ status: 'error', message: 'Method not allowed.' });
+  }
+
+  const authenticatedUser = verifyAuthenticationToken(request);
+  if (!authenticatedUser) {
+    return response.status(401).json({
+      status: 'error',
+      message: 'Authentication required. Please sign in.'
+    });
+  }
+
   try {
-    const [rows] = await pool.query(`
-      SELECT i.id, i.title, i.category, i.status,
-             COUNT(c.id) AS totalNodes,
-             SUM(CASE WHEN c.is_aligned = 1 THEN 1 ELSE 0 END) AS alignedNodes
-      FROM intentions i
-      LEFT JOIN chakra_nodes c ON i.id = c.intention_id
-      GROUP BY i.id
-      ORDER BY i.created_at DESC
-    `);
-    const data = rows.map((intent) => {
-      const total = Number(intent.totalNodes) || 7;
-      const aligned = Number(intent.alignedNodes) || 0;
+    const [intentionRows] = await databasePool.execute(
+      `
+        SELECT
+          intention.id,
+          intention.title,
+          intention.category,
+          intention.status,
+          COUNT(chakraNode.id) AS totalNodes,
+          SUM(CASE WHEN chakraNode.is_aligned = 1 THEN 1 ELSE 0 END) AS alignedNodes
+        FROM intentions intention
+        LEFT JOIN chakra_nodes chakraNode ON intention.id = chakraNode.intention_id
+        WHERE intention.userId = ?
+        GROUP BY intention.id
+        ORDER BY intention.created_at DESC
+      `,
+      [authenticatedUser.userId]
+    );
+
+    const intentionsWithProgress = intentionRows.map((intention) => {
+      const totalNodes = Number(intention.totalNodes) || 7;
+      const alignedNodes = Number(intention.alignedNodes) || 0;
       return {
-        ...intent,
-        totalNodes: total,
-        alignedNodes: aligned,
-        progressPercentage: Math.round((aligned / total) * 100)
+        ...intention,
+        totalNodes,
+        alignedNodes,
+        progressPercentage: Math.round((alignedNodes / totalNodes) * 100)
       };
     });
-    res.status(200).json({ status: 'success', data });
-  } catch (error) {
-    res.status(500).json({ status: 'error', message: error.message });
+
+    return response.status(200).json({
+      status: 'success',
+      data: intentionsWithProgress
+    });
+  } catch (databaseError) {
+    console.error('Get intentions error:', databaseError);
+    return response.status(500).json({
+      status: 'error',
+      message: 'Failed to load intentions.'
+    });
   }
 }

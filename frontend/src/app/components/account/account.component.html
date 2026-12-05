@@ -1,100 +1,99 @@
 <section class="account-container">
   @if (authenticationService.isLoggedIn(); as loggedIn) {
-    <div class="account-card">
-      <h1 class="account-title">Your Account</h1>
-      <p class="account-subtitle">Signed in to The Creation Engine</p>
+  <div class="account-card">
+    <h1 class="account-title">Your Account</h1>
+    <p class="account-subtitle">Signed in to The Creation Engine</p>
 
-      @if (authenticationService.currentUser(); as activeUser) {
-        <div class="profile-details">
-          <div class="profile-row">
-            <span class="profile-label">Display Name</span>
-            <span class="profile-value">{{ activeUser.displayName }}</span>
-          </div>
-          <div class="profile-row">
-            <span class="profile-label">Email</span>
-            <span class="profile-value">{{ activeUser.email }}</span>
-          </div>
-        </div>
-      }
-
-      <div class="account-actions">
-        <button type="button" class="primary-button" (click)="goToDashboard()">
-          Open Dashboard
-        </button>
-        <button type="button" class="secondary-button" (click)="signOut()">
-          Sign Out
-        </button>
+    @if (authenticationService.currentUser(); as activeUser) {
+    <div class="profile-details">
+      <div class="profile-row">
+        <span class="profile-label">Display Name</span>
+        <span class="profile-value">{{ activeUser.displayName }}</span>
+      </div>
+      <div class="profile-row">
+        <span class="profile-label">Email</span>
+        <span class="profile-value">{{ activeUser.email }}</span>
       </div>
     </div>
+    }
+
+    <div class="account-actions">
+      <button type="button" class="primary-button" (click)="goToDashboard()">
+        Open Dashboard
+      </button>
+      <button type="button" class="secondary-button" (click)="signOut()">
+        Sign Out
+      </button>
+    </div>
+  </div>
   } @else {
-    <div class="account-card">
-      <h1 class="account-title">
-        {{ isRegisterMode ? 'Create Account' : 'Welcome Back' }}
-      </h1>
-      <p class="account-subtitle">
-        {{ isRegisterMode
-          ? 'Start aligning your intentions and action steps.'
-          : 'Sign in to access your saved intentions.' }}
-      </p>
+  <div class="account-card">
+    <h1 class="account-title">
+      {{ isRegisterMode ? 'Create Account' : 'Welcome Back' }}
+    </h1>
+    <p class="account-subtitle">
+      {{ isRegisterMode
+      ? 'Start aligning your intentions and action steps.'
+      : 'Sign in to access your saved intentions.' }}
+    </p>
 
-      @if (errorMessage) {
-        <div class="error-banner">{{ errorMessage }}</div>
+    @if (errorMessage) {
+    <div class="error-banner">{{ errorMessage }}</div>
+    }
+
+    <form (ngSubmit)="submitForm()" class="account-form">
+      @if (isRegisterMode) {
+      <div class="form-group">
+        <label for="displayName">Display Name</label>
+        <input id="displayName" name="displayName" type="text" [(ngModel)]="displayName" placeholder="Your name"
+          required />
+      </div>
       }
 
-      <form (ngSubmit)="submitForm()" class="account-form">
-        @if (isRegisterMode) {
-          <div class="form-group">
-            <label for="displayName">Display Name</label>
-            <input
-              id="displayName"
-              name="displayName"
-              type="text"
-              [(ngModel)]="displayName"
-              placeholder="Your name"
-              required
-            />
-          </div>
-        }
-
-        <div class="form-group">
-          <label for="emailAddress">Email</label>
-          <input
-            id="emailAddress"
-            name="emailAddress"
-            type="email"
-            [(ngModel)]="emailAddress"
-            placeholder="you@example.com"
-            required
-          />
-        </div>
-
-        <div class="form-group">
-          <label for="password">Password</label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            [(ngModel)]="password"
-            placeholder="Minimum 8 characters"
-            required
-          />
-        </div>
-
-        <button type="submit" class="primary-button" [disabled]="isSubmitting">
-          {{ isSubmitting
-            ? 'Please wait...'
-            : (isRegisterMode ? 'Create Account' : 'Sign In') }}
-        </button>
-      </form>
-
-      <div class="mode-switch">
-        <span>
-          {{ isRegisterMode ? 'Already have an account?' : 'Need an account?' }}
-        </span>
-        <button type="button" class="link-button" (click)="toggleMode()">
-          {{ isRegisterMode ? 'Sign In' : 'Create Account' }}
-        </button>
+      <div class="form-group">
+        <label for="emailAddress">Email</label>
+        <input id="emailAddress" name="emailAddress" type="email" [(ngModel)]="emailAddress"
+          placeholder="you@example.com" required />
       </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" [(ngModel)]="password" placeholder="Minimum 8 characters"
+          required />
+
+        @if (isRegisterMode) {
+        <ul class="password-requirements">
+          <li [class.requirement-met]="hasMinimumLength">
+            At least 8 characters
+          </li>
+          <li [class.requirement-met]="hasUppercaseLetter">
+            At least one uppercase letter
+          </li>
+          <li [class.requirement-met]="hasNumber">
+            At least one number
+          </li>
+          <li [class.requirement-met]="hasSymbol">
+            At least one symbol
+          </li>
+        </ul>
+        }
+      </div>
+
+      <button type="submit" class="primary-button" [disabled]="isSubmitting || (isRegisterMode && !isPasswordStrong)">
+        {{ isSubmitting
+        ? 'Please wait...'
+        : (isRegisterMode ? 'Create Account' : 'Sign In') }}
+      </button>
+    </form>
+
+    <div class="mode-switch">
+      <span>
+        {{ isRegisterMode ? 'Already have an account?' : 'Need an account?' }}
+      </span>
+      <button type="button" class="link-button" (click)="toggleMode()">
+        {{ isRegisterMode ? 'Sign In' : 'Create Account' }}
+      </button>
     </div>
+  </div>
   }
 </section>

@@ -18,10 +18,15 @@ export default async function handler(request, response) {
     });
   }
 
-  if (password.length < 8) {
+  const hasMinimumLength = password.length >= 8;
+  const hasUppercaseLetter = /[A-Z]/.test(password);
+  const hasNumber = /[0-9]/.test(password);
+  const hasSymbol = /[^A-Za-z0-9]/.test(password);
+
+  if (!hasMinimumLength || !hasUppercaseLetter || !hasNumber || !hasSymbol) {
     return response.status(400).json({
       status: 'error',
-      message: 'Password must be at least 8 characters long.'
+      message: 'Password must be at least 8 characters and include an uppercase letter, a number, and a symbol.'
     });
   }
 
